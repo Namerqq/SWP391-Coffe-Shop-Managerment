@@ -1,320 +1,452 @@
-# 🚀 Fullstack Project – ReactJS + Spring Boot + MySQL
+[README.md](https://github.com/user-attachments/files/35590921/README.md)
+# ☕ Cafe Shop Management System (CSMS) — Gạch Coffee
 
-> Dự án mẫu (khung sườn) để cả nhóm cùng code. Đã có sẵn **1 module mẫu: Quản lý sản phẩm (Product) – CRUD đầy đủ**.
-> Khi làm chức năng mới, chỉ cần **copy theo module Product** và đổi tên.
+![Java](https://img.shields.io/badge/Java-17-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-6DB33F)
+![React](https://img.shields.io/badge/React-18-61DAFB)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF)
+![MySQL](https://img.shields.io/badge/MySQL-8.0.16%2B-4479A1)
 
----
-
-## 📑 Mục lục
-1. [Công nghệ sử dụng](#1-công-nghệ-sử-dụng)
-2. [Kiến trúc & luồng chạy](#2-kiến-trúc--luồng-chạy)
-3. [Cấu trúc thư mục](#3-cấu-trúc-thư-mục)
-4. [Nhiệm vụ từng phần](#4-nhiệm-vụ-từng-phần)
-5. [Cài đặt & chạy dự án](#5-cài-đặt--chạy-dự-án)
-6. [Danh sách API](#6-danh-sách-api)
-7. [Hướng dẫn thêm 1 chức năng mới](#7-hướng-dẫn-thêm-1-chức-năng-mới)
-8. [Quy trình làm việc với Git/GitHub](#8-quy-trình-làm-việc-với-gitgithub)
-9. [Gợi ý phân chia công việc trong nhóm](#9-gợi-ý-phân-chia-công-việc-trong-nhóm)
-10. [Lỗi thường gặp](#10-lỗi-thường-gặp)
+**Language / Ngôn ngữ:** [🇬🇧 English](#english) | [🇻🇳 Tiếng Việt](#tieng-viet)
 
 ---
 
-## 1. Công nghệ sử dụng
+<a id="english"></a>
+# 🇬🇧 English
+A web-based platform that digitalizes the daily operations of a coffee shop: from customers ordering by **scanning a QR code at the table** or **ordering online for delivery**, to preparation in the bar, serving, **payment (cash / bank transfer / payOS QR)**, loyalty points, **inventory** and **revenue reports**.
 
-| Phần | Công nghệ | Vai trò |
-|---|---|---|
-| Frontend | **ReactJS (Vite)** + **Bootstrap 5** + Axios + React Router | Giao diện người dùng |
-| Backend | **Spring Boot 3 (Java 17)** + Spring Data JPA | Xử lý logic, cung cấp REST API |
-| Database | **MySQL 8** + **MySQL Workbench** | Lưu trữ dữ liệu, quản lý DB bằng giao diện |
-| Test API | **Postman** | Kiểm tra API trước khi ghép với frontend |
-| Source code | **Git + GitHub** | Làm việc nhóm, quản lý phiên bản |
+> Course project for **SWP391** (Software Development Project). The demo brand used in the app is *Gạch Coffee*.
 
 ---
 
-## 2. Kiến trúc & luồng chạy
+## 📖 Table of Contents
 
-```
-┌──────────────┐   HTTP (JSON)   ┌───────────────────────────────┐   SQL   ┌─────────┐
-│   FRONTEND   │ ──────────────▶ │           BACKEND             │ ──────▶ │  MySQL  │
-│ React+Bootstrap│ ◀────────────── │ Controller → Service → Repo   │ ◀────── │   DB    │
-│ localhost:5173 │   (response)    │        localhost:8080         │         │  :3306  │
-└──────────────┘                 └───────────────────────────────┘         └─────────┘
-        ▲                                        ▲
-        │                                        │
-     Người dùng                              Postman (test API)
-```
-
-### Luồng của 1 chức năng (ví dụ: bấm "Lưu" khi thêm sản phẩm)
-
-1. **Người dùng** nhập form ở trang `ProductForm.jsx` rồi bấm **Lưu**.
-2. Trang gọi `productApi.create(data)` (file `api/productApi.js`) → Axios gửi `POST http://localhost:8080/api/products`.
-3. **Controller** (`ProductController`) nhận request, kiểm tra dữ liệu hợp lệ (`@Valid` + `ProductRequest`).
-4. Controller giao cho **Service** (`ProductService`) xử lý logic.
-5. Service gọi **Repository** (`ProductRepository`) → Hibernate/JPA sinh câu `INSERT` → lưu vào **MySQL**.
-6. Kết quả đi ngược lại: Repository → Service → Controller → trả JSON (`ProductResponse`) về React.
-7. React nhận response → chuyển về trang danh sách và hiển thị dữ liệu mới.
-
-> 💡 **Quy tắc vàng:** mỗi tầng chỉ làm việc của tầng đó. Controller **không** viết logic, Service **không** xử lý HTTP, Repository **chỉ** làm việc với DB.
+1. [What does this project do?](#-what-does-this-project-do)
+2. [Who uses the system?](#-who-uses-the-system)
+3. [Key features](#-key-features)
+4. [Tech stack & architecture](#-tech-stack--architecture)
+5. [Project structure](#-project-structure)
+6. [Getting started](#-getting-started)
+7. [Configuration](#-configuration)
+8. [Testing](#-testing)
+9. [Documentation](#-documentation)
+10. [Team](#-team)
 
 ---
 
-## 3. Cấu trúc thư mục
+## 🎯 What does this project do?
 
-```
-fullstack-project/
-├── README.md                     ← Tài liệu này
-├── .gitignore
-│
-├── backend/                      ← SPRING BOOT (Java)
-│   ├── pom.xml                   ← Khai báo thư viện (Maven)
-│   └── src/main/
-│       ├── java/com/example/project/
-│       │   ├── ProjectApplication.java   ← Điểm chạy của server
-│       │   ├── config/           ← Cấu hình (CORS, ...)
-│       │   ├── controller/       ← Nhận request HTTP, trả JSON
-│       │   ├── service/          ← Logic nghiệp vụ
-│       │   ├── repository/       ← Truy vấn database
-│       │   ├── entity/           ← Class ánh xạ với bảng MySQL
-│       │   ├── dto/              ← Dữ liệu vào/ra của API
-│       │   └── exception/        ← Xử lý lỗi tập trung
-│       └── resources/
-│           └── application.properties    ← Cấu hình DB, port, CORS
-│
-├── frontend/                     ← REACTJS + BOOTSTRAP
-│   ├── package.json              ← Khai báo thư viện (npm)
-│   ├── vite.config.js
-│   ├── .env.example              ← Mẫu biến môi trường
-│   └── src/
-│       ├── main.jsx              ← Điểm khởi động React
-│       ├── App.jsx               ← Khai báo routes (URL → trang)
-│       ├── api/                  ← Gọi backend (axios)
-│       ├── components/           ← Thành phần giao diện dùng lại nhiều nơi
-│       └── pages/                ← Mỗi file = 1 trang
-│
-├── database/
-│   ├── schema.sql                ← Script tạo DB + bảng (chạy trong Workbench)
-│   └── sample-data.sql           ← Dữ liệu mẫu
-│
-└── postman/
-    └── Project.postman_collection.json   ← Import vào Postman để test API
-```
+Running a coffee shop involves many people working at the same time: customers order, baristas make drinks, waiters serve, cashiers collect money, and managers keep track of stock and revenue. CSMS puts all of them on **one shared system** so that:
 
----
+- Customers can **order without waiting for a waiter** (scan the QR code on the table, no account needed) or **order online** and get drinks delivered.
+- Every order flows automatically: **Order → Preparation → Ready → Served → Paid**, and each staff member only sees the screens and actions of their own role.
+- Payments by **payOS QR** are confirmed **automatically** (webhook + polling), so cashiers do not have to check bank statements manually.
+- Managers always know **today's revenue, table occupancy, low-stock ingredients, refunds and incidents**.
 
-## 4. Nhiệm vụ từng phần
+## 👥 Who uses the system?
 
-### 🖥️ Frontend (`frontend/src`)
-| Thư mục/File | Nhiệm vụ |
+| Role | What they do |
 |---|---|
-| `main.jsx` | Khởi động React, nạp Bootstrap CSS, bật React Router |
-| `App.jsx` | Khai báo **đường dẫn URL → trang** |
-| `pages/` | Mỗi trang lớn (danh sách, form, đăng nhập...). Chứa state + gọi API |
-| `components/` | Các mảnh UI dùng lại (Navbar, Modal, Pagination...) |
-| `api/axiosClient.js` | Cấu hình Axios **1 lần** (địa chỉ backend) |
-| `api/productApi.js` | Mỗi hàm = 1 endpoint. **Page không tự viết URL**, chỉ gọi hàm ở đây |
+| **Customer** (no account) | Scan table QR, browse menu, customize drinks (size, sugar, ice, toppings), place and track orders; or order online for delivery and pay by QR / cash on delivery. |
+| **Waiter** | Take assisted orders at tables, edit/cancel pending orders, move customers to another table, mark orders as served, report spilled/broken items, deliver online orders with a proof-of-delivery photo. |
+| **Barista** | See the queue of orders to prepare, view recipes, update status (Preparing → Ready), cancel items when out of ingredients, view inventory, record stock-out, report shortages and waste. |
+| **Cashier** | Pay table bills and takeaway orders (cash, manual transfer, payOS QR), issue receipts, manage loyalty customers, refund unserved items, view bill history, confirm/cancel online orders and assign waiters for delivery. |
+| **Manager** | Manage menu, categories, recipes, tables & QR codes, inventory, stock receipts; review incident reports and set penalties; view dashboard, revenue report and refunds. |
+| **Admin** | Manage staff accounts, assign roles, activate/deactivate accounts and configure system settings. |
+| **Payment Gateway (payOS)** | External system that generates QR payment links and notifies the system of the result. |
 
-### ⚙️ Backend (`backend/src/main/java/com/example/project`)
-| Tầng | Nhiệm vụ | Ví dụ trong project |
-|---|---|---|
-| **Controller** | Nhận request, gắn URL (`@GetMapping`...), trả JSON | `ProductController` |
-| **Service** | Viết logic nghiệp vụ (kiểm tra, tính toán, gọi nhiều repo) | `ProductService` |
-| **Repository** | Làm việc với DB (`save`, `findAll`, `findById`...) | `ProductRepository` |
-| **Entity** | Class = 1 bảng trong MySQL | `Product` |
-| **DTO** | Hình dạng dữ liệu vào/ra API (không lộ toàn bộ entity) | `ProductRequest`, `ProductResponse` |
-| **Exception** | Bắt lỗi tập trung, trả thông báo JSON dễ hiểu | `GlobalExceptionHandler` |
-| **Config** | Cấu hình chung (CORS cho phép React gọi API) | `CorsConfig` |
+## ✨ Key features
 
-### 🗄️ Database (`database/`)
-- `schema.sql`: tạo database `project_db` và các bảng. Mở bằng **MySQL Workbench** và bấm ⚡ Execute.
-- `sample-data.sql`: dữ liệu mẫu để test.
-- Mọi thay đổi cấu trúc bảng → **cập nhật vào `schema.sql`** rồi commit để cả nhóm đồng bộ.
+**Ordering**
+- QR self-ordering at the table (no login) with item customization, cart and live order tracking
+- Waiter-assisted ordering and cashier takeaway (POS) ordering
+- Online ordering website with delivery info, QR prepayment or cash on delivery, and order tracking
 
-### 📮 Postman (`postman/`)
-- Import file `Project.postman_collection.json` (Postman → Import).
-- **Test API bằng Postman trước**, chạy đúng rồi mới nối vào React → dễ tìm lỗi (lỗi ở backend hay frontend?).
+**Serving & kitchen**
+- Barista order board with recipes and per-item status
+- Waiter table map, "ready to serve" board, table change, notification bell
+- Assistance requests from guests to waiters
 
----
+**Payment & loyalty**
+- Cash, manual bank transfer (VietQR image) and **payOS QR with automatic confirmation**
+- Receipts, bill history, discounts with loyalty points (default: 10,000 VND = 1 point; 1 point = 1,000 VND, configurable)
+- Refunds of unserved items with loyalty reversal and transfer-proof photo
 
-## 5. Cài đặt & chạy dự án
+**Online delivery**
+- Cashier confirms/cancels online orders, assigns a waiter, tracks delivery status
+- Waiter picks up, delivers with photo proof, or reports a failed delivery
+- Configurable shipping fee per order (default 25,000 VND)
 
-### Yêu cầu cài trước
-- **JDK 17**, **Maven** (hoặc dùng Maven trong IntelliJ/VS Code)
-- **Node.js 18+** (kèm npm)
-- **MySQL 8** + **MySQL Workbench**
-- **Git**, **Postman**
+**Inventory**
+- Ingredients, stock-in receipts, stock-out by barista, waste/shortage reports
+- **Background job** that raises low-stock alerts on the manager dashboard
 
-### Bước 1 – Clone project
-```bash
-git clone <link-repo-github>
-cd fullstack-project
+**Management & administration**
+- Manager dashboard, revenue report, incident reports with penalty review
+- Role-based access control, account management, system settings (shop info, sales, shipping fee, security, homepage content, homepage images)
+
+## 🧱 Tech stack & architecture
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, Vite 5, React Router 6, React-Bootstrap / Bootstrap 5, Axios, qrcode.react |
+| Backend | Java 17, Spring Boot 3.3.4 (Web, Data JPA, Validation, Actuator), BCrypt (spring-security-crypto) |
+| Database | MySQL 8.0.16+ (schema `cafe_management`, 20 tables) |
+| External services | [payOS](https://payos.vn) (QR payment, webhook), VietQR image API |
+| Tools | Maven, Postman collection, JUnit/Spring Boot Test |
+
+The system is a classic **three-tier web application**:
+
+```
+React SPA (browser)  ──JSON/REST──▶  Spring Boot API (controller → service → repository)  ──JPA──▶  MySQL
+                                              │
+                                              └── payOS (create QR link · webhook · polling)
 ```
 
-### Bước 2 – Tạo database
-1. Mở **MySQL Workbench**, kết nối vào server local.
-2. Mở `database/schema.sql` → bấm ⚡ **Execute**.
-3. (Tuỳ chọn) Chạy `database/sample-data.sql` để có dữ liệu mẫu.
+- `AuthInterceptor` + `@RequireRole` protect every `/api/**` endpoint by role; `/api/public/**` needs no login.
+- Schedulers: **payment QR watcher** (every 3 s) and **low-stock check** (every 60 s).
 
-### Bước 3 – Chạy Backend
-1. Mở `backend/src/main/resources/application.properties`, sửa **username/password MySQL** cho đúng máy bạn
-   (hoặc đặt biến môi trường `DB_USER`, `DB_PASSWORD`).
-2. Chạy:
+## 📂 Project structure
+
+```
+.
+├── backend/                 # Spring Boot REST API
+│   └── src/main/java/com/example/project/
+│       ├── config/          # CORS, scheduling, upload, default data
+│       ├── controller/      # REST endpoints grouped by role
+│       ├── dto/             # Request / response objects
+│       ├── entity/          # JPA entities
+│       ├── repository/      # Spring Data repositories
+│       ├── service/         # Business logic & background jobs
+│       ├── security/        # Token store, role interceptor
+│       └── payos/           # payOS client & signature verification
+├── frontend/                # React + Vite single-page app
+│   └── src/
+│       ├── pages/           # Screens by role (guest, online, cashier, waiter, barista, manager, admin…)
+│       ├── layouts/ routes/ components/ context/ api/ utils/ styles/
+├── database/
+│   ├── cafe_management.sql  # Full schema + seed data
+│   └── README.md            # DB notes & upgrade scripts
+└── postman/                 # Postman collection & environment
+```
+
+## 🚀 Getting started
+
+### Prerequisites
+
+- **JDK 17**, **Maven 3.8+**
+- **Node.js 18+** and npm
+- **MySQL 8.0.16+** (CHECK constraints required)
+
+### 1. Clone
+
+```bash
+git clone https://github.com/Namerqq/SWP391-Coffe-Shop-Managerment.git
+cd SWP391-Coffe-Shop-Managerment
+```
+
+### 2. Create the database
+
+Open `database/cafe_management.sql` in MySQL Workbench (or the `mysql` CLI) and run the whole file. It creates the `cafe_management` schema, 20 tables, 5 roles, default system settings and a demo menu.
+
+```bash
+mysql -u root -p < database/cafe_management.sql
+```
+
+### 3. Run the backend (port 8080)
+
 ```bash
 cd backend
+# edit DB credentials via environment variables (or application.properties)
+#   DB_URL, DB_USER, DB_PASSWORD
 mvn spring-boot:run
 ```
-   Hoặc mở IDE và chạy `ProjectApplication.java`.
-3. Thấy log `Started ProjectApplication` → backend chạy tại **http://localhost:8080**.
-4. Thử nhanh: mở trình duyệt vào http://localhost:8080/api/products.
 
-### Bước 4 – Chạy Frontend
+On first start, the backend creates a **default Admin account** if none exists:
+
+| Username | Password |
+|---|---|
+| `admin` | `Admin@123` |
+
+> ⚠️ Change this password (or set `ADMIN_USERNAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD`) before any real deployment. Log in as Admin to create Manager, Cashier, Waiter and Barista accounts; then, as Manager, add tables (each gets its own QR code).
+
+### 4. Run the frontend (port 5173)
+
 ```bash
 cd frontend
-cp .env.example .env      # Windows: copy .env.example .env
 npm install
 npm run dev
 ```
-Mở **http://localhost:5173**.
 
-### Bước 5 – Test API bằng Postman
-Import `postman/Project.postman_collection.json` → chạy thử các request.
+Open <http://localhost:5173>. The Vite dev server proxies `/api` and `/uploads` to the backend (`http://localhost:8080`, override with `VITE_BACKEND_URL`).
 
----
-
-## 6. Danh sách API
-
-Base URL: `http://localhost:8080/api`
-
-| Method | Endpoint | Mô tả | Body |
-|---|---|---|---|
-| GET | `/products` | Lấy tất cả (có thể `?keyword=abc` để tìm) | – |
-| GET | `/products/{id}` | Lấy 1 sản phẩm | – |
-| POST | `/products` | Thêm mới → `201 Created` | JSON |
-| PUT | `/products/{id}` | Cập nhật | JSON |
-| DELETE | `/products/{id}` | Xóa → `204 No Content` | – |
-
-**Body mẫu (POST/PUT):**
-```json
-{
-  "name": "Tai nghe",
-  "price": 450000,
-  "quantity": 15,
-  "description": "Chống ồn"
-}
-```
-
-**Mã lỗi:** `400` dữ liệu sai (trả về từng field lỗi) · `404` không tìm thấy id.
-
-> ⚠️ Khi thêm API mới, **nhớ cập nhật bảng này** và thêm request vào collection Postman.
-
----
-
-## 7. Hướng dẫn thêm 1 chức năng mới
-
-Ví dụ muốn thêm module **Category** – làm theo thứ tự (copy từ Product):
-
-**Backend**
-1. `entity/Category.java` (+ thêm bảng vào `database/schema.sql`)
-2. `repository/CategoryRepository.java`
-3. `dto/CategoryRequest.java`, `dto/CategoryResponse.java`
-4. `service/CategoryService.java`
-5. `controller/CategoryController.java`
-6. Test bằng **Postman** ✅
-
-**Frontend**
-7. `api/categoryApi.js`
-8. `pages/CategoryList.jsx`, `pages/CategoryForm.jsx`
-9. Thêm route vào `App.jsx` và link vào `AppNavbar.jsx`
-
-**Checklist trước khi tạo Pull Request**
-- [ ] Backend chạy không lỗi
-- [ ] Đã test API bằng Postman
-- [ ] Giao diện chạy đúng, không lỗi console (F12)
-- [ ] Đã cập nhật `schema.sql` / bảng API trong README (nếu có thay đổi)
-- [ ] Không commit mật khẩu, `node_modules`, `target`
-
----
-
-## 8. Quy trình làm việc với Git/GitHub
-
-### Nhánh (branch)
-```
-main      ← Code ổn định, chạy được. KHÔNG code trực tiếp
- └── develop   ← Nhánh tổng hợp của cả nhóm
-       ├── feature/product-crud
-       ├── feature/login
-       └── fix/loi-hien-thi-gia
-```
-
-### Quy trình mỗi lần làm việc
-```bash
-# 1. Lấy code mới nhất
-git checkout develop
-git pull origin develop
-
-# 2. Tạo nhánh riêng cho việc mình làm
-git checkout -b feature/ten-chuc-nang
-
-# 3. Code... rồi commit thường xuyên
-git add .
-git commit -m "feat: thêm API tìm kiếm sản phẩm"
-
-# 4. Đẩy lên GitHub
-git push origin feature/ten-chuc-nang
-
-# 5. Lên GitHub tạo Pull Request (feature/... → develop), nhờ bạn review rồi Merge
-```
-
-### Quy ước đặt tên commit
-| Tiền tố | Dùng khi |
+| Page | URL |
 |---|---|
-| `feat:` | Thêm chức năng mới |
-| `fix:` | Sửa lỗi |
-| `docs:` | Sửa tài liệu/README |
-| `style:` | Chỉnh giao diện, format code |
-| `refactor:` | Sắp xếp lại code, không đổi chức năng |
+| Home / public menu | `/` , `/thuc-don` |
+| Staff login | `/login` |
+| Guest self-order (via table QR) | `/menu`, `/cart`, `/orders` |
+| Online ordering | `/online-order` |
+| Admin / Manager / Cashier / Waiter / Barista | `/admin`, `/manager`, `/cashier`, `/waiter`, `/barista` |
 
-### Lưu ý để tránh xung đột (conflict)
-- **Luôn `git pull` trước khi bắt đầu code.**
-- Mỗi người làm **1 module/1 nhánh riêng**, hạn chế cùng sửa 1 file.
-- File hay bị đụng nhau: `App.jsx`, `AppNavbar.jsx`, `schema.sql` → sửa nhỏ, commit sớm, báo nhóm.
-- **Không** commit: mật khẩu DB, `node_modules/`, `target/`, `.env` (đã có trong `.gitignore`).
+> 📱 **Testing QR ordering on a phone:** the dev server listens on the LAN and prints the address used in table QR codes. If the phone cannot connect on Windows, run `frontend/mo-firewall-5173.bat` once as Administrator, or set `VITE_PUBLIC_ORIGIN` (e.g. `http://192.168.137.1:5173`) in `frontend/.env`.
 
----
+## ⚙️ Configuration
 
-## 9. Gợi ý phân chia công việc trong nhóm
+Main settings are in `backend/src/main/resources/application.properties` and can be overridden by environment variables:
 
-| Vai trò | Việc chính | Thư mục làm việc |
+| Variable | Purpose | Default |
 |---|---|---|
-| **Backend dev** | Viết Entity, Repository, Service, Controller | `backend/` |
-| **Frontend dev** | Làm giao diện, gọi API, validate form | `frontend/` |
-| **Database + Tester** | Thiết kế bảng, viết `schema.sql`, test API bằng Postman | `database/`, `postman/` |
-| **Trưởng nhóm / Git master** | Review Pull Request, merge, giữ `main` ổn định | GitHub |
+| `DB_URL` / `DB_USER` / `DB_PASSWORD` | MySQL connection | `localhost:3306/cafe_management`, `root` / `123456` |
+| `ADMIN_USERNAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Default admin | `admin` / `admin@cafeshop.local` / `Admin@123` |
+| `UPLOAD_DIR` | Folder for uploaded images | `uploads` |
+| `PAYOS_CLIENT_ID` / `PAYOS_API_KEY` / `PAYOS_CHECKSUM_KEY` | payOS credentials (leave empty to disable payOS QR) | empty |
+| `PAYOS_RETURN_URL` / `PAYOS_CANCEL_URL` / `PAYOS_ONLINE_RETURN_URL` / `PAYOS_ONLINE_CANCEL_URL` | payOS redirect pages | `http://localhost:5173/...` |
 
-> Nhóm nhỏ thì 1 người có thể kiêm nhiều vai. Cách chia hiệu quả nhất: **chia theo chức năng** (mỗi người làm trọn 1 module từ DB → API → giao diện) hoặc **chia theo tầng** (backend/frontend) với hợp đồng API thống nhất ở mục 6.
+- **payOS is optional.** Without keys, cashiers can still use **cash** and **manual bank transfer**.
+- **Never commit real keys.** Put them in environment variables or in `backend/src/main/resources/application-default.properties` (already git-ignored).
+- To receive payOS webhooks while developing locally, expose the backend with a tunnel and register `POST /api/public/payos/webhook`; otherwise the built-in polling job confirms payments every 3 seconds.
 
----
+## 🧪 Testing
 
-## 10. Lỗi thường gặp
+```bash
+cd backend
+mvn test
+```
 
-| Lỗi | Nguyên nhân & cách sửa |
+Unit/integration tests cover barista flow, cashier history/items, delivery assignment, inventory, low-stock job, menu management, incident reports and payOS signature verification.
+s
+## 👨‍💻 Team
+
+SWP391 project team (Hanoi, 2026):
+
+| Member | Main responsibility |
 |---|---|
-| `Access denied for user 'root'` | Sai user/password trong `application.properties` |
-| `Unknown database 'project_db'` | Chưa chạy `database/schema.sql` trong Workbench |
-| Port 8080 đã được dùng | Đổi `server.port` trong `application.properties` (và `VITE_API_URL` bên frontend) |
-| Frontend báo `Network Error` / CORS | Backend chưa chạy, hoặc frontend không chạy ở `localhost:5173` (sửa `app.cors.allowed-origins`) |
-| `npm install` lỗi | Kiểm tra Node.js ≥ 18, thử xóa `node_modules` rồi cài lại |
-| Tiếng Việt bị lỗi font trong DB | Tạo DB với `utf8mb4` (đã có sẵn trong `schema.sql`) |
-| Sửa `.env` không ăn | Tắt `npm run dev` rồi chạy lại |
+| Mai Trung Dân (DanMT) | Barista & Waiter serving flow, incident reports, revenue |
+| Bùi Minh Khôi (KhoiBM) | Customer QR self-ordering, ERD / database design |
+| ThangNN | Cashier, payOS QR payment, loyalty, refunds |
+| ThangDT | Online ordering & delivery |
+| Phạm Gia Bảo | Requirements & documentation |
+
+
+[⬆ Back to top](#)  |  [🇻🇳 Tiếng Việt](#tieng-viet)
 
 ---
 
-## 🤝 Đóng góp
-Mọi thắc mắc cứ tạo **Issue** trên GitHub hoặc hỏi trong nhóm. Chúc cả nhóm code vui! 🎉
+<a id="tieng-viet"></a>
+# 🇻🇳 Tiếng Việt
+Nền tảng web số hóa toàn bộ hoạt động hằng ngày của một quán cà phê: từ khách **quét mã QR tại bàn để gọi món** hoặc **đặt món online để giao tận nơi**, đến pha chế, phục vụ, **thanh toán (tiền mặt / chuyển khoản / QR payOS)**, tích điểm khách thân thiết, **quản lý kho** và **báo cáo doanh thu**.
+
+> Đồ án môn **SWP391** (Software Development Project). Thương hiệu demo trong ứng dụng là *Gạch Coffee*.
 
 ---
 
-## 📌 Ghi chú cho nhóm
+## 📖 Mục lục
 
-Khung này minh hoạ bằng module mẫu **Product**. Dự án thật của nhóm là **Coffee Shop Management (đặt món qua QR)**,
-domain thật (Role, User, Customer, CafeTable, TableSession, Category, MenuItem, MenuItemSize, Topping, Order,
-OrderItem, Payment...) sẽ được code theo đúng layer/kiến trúc ở trên, thay thế dần module Product mẫu.
+1. [Dự án làm gì?](#-dự-án-làm-gì)
+2. [Ai sử dụng hệ thống?](#-ai-sử-dụng-hệ-thống)
+3. [Chức năng chính](#-chức-năng-chính)
+4. [Công nghệ & kiến trúc](#-công-nghệ--kiến-trúc)
+5. [Cấu trúc thư mục](#-cấu-trúc-thư-mục)
+6. [Hướng dẫn cài đặt & chạy](#-hướng-dẫn-cài-đặt--chạy)
+7. [Cấu hình](#-cấu-hình)
+8. [Kiểm thử](#-kiểm-thử)
+9. [Tài liệu](#-tài-liệu)
+10. [Thành viên nhóm](#-thành-viên-nhóm)
+
+---
+
+## 🎯 Dự án làm gì?
+
+Vận hành một quán cà phê cần nhiều người phối hợp cùng lúc: khách gọi món, pha chế làm đồ uống, phục vụ mang ra bàn, thu ngân thanh toán, quản lý theo dõi kho và doanh thu. CSMS đưa tất cả vào **một hệ thống chung** để:
+
+- Khách **không cần chờ nhân viên**: quét QR trên bàn là gọi món được (không cần tài khoản), hoặc **đặt online** và nhận đồ uống tại nhà.
+- Đơn hàng tự chạy theo luồng: **Gọi món → Pha chế → Sẵn sàng → Đã phục vụ → Thanh toán**; mỗi nhân viên chỉ thấy màn hình và thao tác thuộc vai trò của mình.
+- Thanh toán **QR payOS được xác nhận tự động** (webhook + polling), thu ngân không phải tự đối chiếu sao kê ngân hàng.
+- Quản lý luôn nắm được **doanh thu hôm nay, số bàn đang dùng, nguyên liệu sắp hết, hoàn tiền và sự cố**.
+
+## 👥 Ai sử dụng hệ thống?
+
+| Vai trò | Làm được gì |
+|---|---|
+| **Khách hàng** (không cần tài khoản) | Quét QR bàn, xem thực đơn, tùy chỉnh món (size, đường, đá, topping), đặt và theo dõi đơn; hoặc đặt online để giao hàng, thanh toán bằng QR / tiền mặt khi nhận. |
+| **Phục vụ (Waiter)** | Gọi món hộ khách tại bàn, sửa/hủy đơn đang chờ, chuyển bàn, xác nhận đã phục vụ, báo cáo sự cố đổ vỡ, giao đơn online kèm ảnh xác nhận giao hàng. |
+| **Pha chế (Barista)** | Xem hàng đợi đơn cần pha, xem công thức, cập nhật trạng thái (Đang pha → Sẵn sàng), hủy món khi hết nguyên liệu, xem kho, ghi nhận xuất kho, báo thiếu / hao hụt nguyên liệu. |
+| **Thu ngân (Cashier)** | Thanh toán hóa đơn tại bàn và đơn mang đi (tiền mặt, chuyển khoản thủ công, QR payOS), in hóa đơn, quản lý khách thân thiết, hoàn tiền món chưa phục vụ, xem lịch sử đơn, xác nhận/hủy đơn online và phân công người giao. |
+| **Quản lý (Manager)** | Quản lý thực đơn, danh mục, công thức, bàn & mã QR, kho nguyên liệu, phiếu nhập kho; duyệt biên bản sự cố và đặt mức phạt; xem dashboard, báo cáo doanh thu, hoàn tiền. |
+| **Quản trị (Admin)** | Quản lý tài khoản nhân viên, phân quyền, kích hoạt/vô hiệu hóa tài khoản, cấu hình hệ thống. |
+| **Cổng thanh toán (payOS)** | Hệ thống bên ngoài: tạo link/QR thanh toán và thông báo kết quả cho hệ thống. |
+
+## ✨ Chức năng chính
+
+**Gọi món**
+- Khách tự gọi món qua QR tại bàn (không đăng nhập): tùy chỉnh món, giỏ hàng, theo dõi trạng thái đơn
+- Phục vụ gọi món hộ và thu ngân bán mang đi (POS)
+- Website đặt món online: nhập thông tin giao hàng, trả trước bằng QR hoặc trả khi nhận hàng, theo dõi đơn
+
+**Phục vụ & pha chế**
+- Bảng đơn cần pha cho barista, kèm công thức và trạng thái từng món
+- Sơ đồ bàn, danh sách món đã sẵn sàng, chuyển bàn, chuông thông báo cho phục vụ
+- Khách gửi yêu cầu hỗ trợ tới phục vụ
+
+**Thanh toán & khách thân thiết**
+- Tiền mặt, chuyển khoản thủ công (ảnh VietQR) và **QR payOS tự động xác nhận**
+- Hóa đơn, lịch sử đơn, giảm giá bằng điểm (mặc định: 10.000đ = 1 điểm; 1 điểm = 1.000đ, có thể cấu hình)
+- Hoàn tiền món chưa phục vụ, tự hoàn điểm, đính kèm ảnh chuyển khoản hoàn tiền
+
+**Giao hàng online**
+- Thu ngân xác nhận/hủy đơn, phân công phục vụ đi giao, theo dõi trạng thái giao
+- Phục vụ nhận đơn, giao kèm ảnh bằng chứng hoặc báo giao thất bại kèm lý do
+- Phí ship theo đơn có thể cấu hình (mặc định 25.000đ)
+
+**Kho nguyên liệu**
+- Nguyên liệu, phiếu nhập kho, xuất kho cho quầy pha chế, báo cáo thiếu / hao hụt
+- **Tác vụ nền** tự cảnh báo tồn kho tối thiểu lên dashboard của quản lý
+
+**Quản lý & quản trị**
+- Dashboard quản lý, báo cáo doanh thu, biên bản sự cố và duyệt mức phạt
+- Phân quyền theo vai trò, quản lý tài khoản, cấu hình hệ thống (thông tin quán, bán hàng, phí ship, bảo mật, nội dung & ảnh trang chủ)
+
+## 🧱 Công nghệ & kiến trúc
+
+| Tầng | Công nghệ |
+|---|---|
+| Frontend | React 18, Vite 5, React Router 6, React-Bootstrap / Bootstrap 5, Axios, qrcode.react |
+| Backend | Java 17, Spring Boot 3.3.4 (Web, Data JPA, Validation, Actuator), BCrypt (spring-security-crypto) |
+| Cơ sở dữ liệu | MySQL 8.0.16+ (schema `cafe_management`, 20 bảng) |
+| Dịch vụ ngoài | [payOS](https://payos.vn) (thanh toán QR, webhook), API ảnh VietQR |
+| Công cụ | Maven, Postman, JUnit / Spring Boot Test |
+
+Hệ thống theo mô hình web **3 tầng**:
+
+```
+React SPA (trình duyệt) ──JSON/REST──▶ Spring Boot API (controller → service → repository) ──JPA──▶ MySQL
+                                               │
+                                               └── payOS (tạo link QR · webhook · polling)
+```
+
+- `AuthInterceptor` + `@RequireRole` bảo vệ mọi API `/api/**` theo vai trò; `/api/public/**` không cần đăng nhập.
+- Tác vụ định kỳ: **theo dõi thanh toán QR** (mỗi 3 giây) và **kiểm tra tồn kho tối thiểu** (mỗi 60 giây).
+
+## 📂 Cấu trúc thư mục
+
+```
+.
+├── backend/                 # REST API Spring Boot
+│   └── src/main/java/com/example/project/
+│       ├── config/          # CORS, scheduling, upload, dữ liệu mặc định
+│       ├── controller/      # API chia theo vai trò
+│       ├── dto/             # Đối tượng request / response
+│       ├── entity/          # JPA entities
+│       ├── repository/      # Spring Data repositories
+│       ├── service/         # Nghiệp vụ & tác vụ nền
+│       ├── security/        # Token, interceptor kiểm tra vai trò
+│       └── payos/           # Client payOS & xác thực chữ ký
+├── frontend/                # Ứng dụng React + Vite
+│   └── src/
+│       ├── pages/           # Màn hình theo vai trò (guest, online, cashier, waiter, barista, manager, admin…)
+│       ├── layouts/ routes/ components/ context/ api/ utils/ styles/
+├── database/
+│   ├── cafe_management.sql  # Schema đầy đủ + dữ liệu mặc định
+│   └── README.md            # Ghi chú DB & script nâng cấp
+└── postman/                 # Collection & environment Postman
+```
+
+## 🚀 Hướng dẫn cài đặt & chạy
+
+### Yêu cầu
+
+- **JDK 17**, **Maven 3.8+**
+- **Node.js 18+** và npm
+- **MySQL 8.0.16+** (cần hỗ trợ CHECK constraint)
+
+### 1. Clone dự án
+
+```bash
+git clone https://github.com/Namerqq/SWP391-Coffe-Shop-Managerment.git
+cd SWP391-Coffe-Shop-Managerment
+```
+
+### 2. Tạo cơ sở dữ liệu
+
+Mở `database/cafe_management.sql` bằng MySQL Workbench (hoặc dòng lệnh `mysql`) rồi chạy toàn bộ file. File sẽ tạo schema `cafe_management`, 20 bảng, 5 vai trò, cài đặt hệ thống mặc định và thực đơn demo.
+
+```bash
+mysql -u root -p < database/cafe_management.sql
+```
+
+### 3. Chạy backend (cổng 8080)
+
+```bash
+cd backend
+# đặt thông tin DB qua biến môi trường (hoặc sửa application.properties)
+#   DB_URL, DB_USER, DB_PASSWORD
+mvn spring-boot:run
+```
+
+Lần chạy đầu, backend tự tạo **tài khoản Admin mặc định** nếu chưa có:
+
+| Tên đăng nhập | Mật khẩu |
+|---|---|
+| `admin` | `Admin@123` |
+
+> ⚠️ Hãy đổi mật khẩu này (hoặc đặt `ADMIN_USERNAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD`) trước khi triển khai thật. Đăng nhập Admin để tạo tài khoản Quản lý, Thu ngân, Phục vụ, Pha chế; sau đó dùng tài khoản Quản lý để thêm bàn (mỗi bàn có một mã QR riêng).
+
+### 4. Chạy frontend (cổng 5173)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Mở <http://localhost:5173>. Vite dev server tự chuyển tiếp `/api` và `/uploads` tới backend (`http://localhost:8080`, đổi bằng `VITE_BACKEND_URL`).
+
+| Trang | Đường dẫn |
+|---|---|
+| Trang chủ / thực đơn công khai | `/` , `/thuc-don` |
+| Đăng nhập nhân viên | `/login` |
+| Khách tự gọi món (qua QR bàn) | `/menu`, `/cart`, `/orders` |
+| Đặt món online | `/online-order` |
+| Admin / Quản lý / Thu ngân / Phục vụ / Pha chế | `/admin`, `/manager`, `/cashier`, `/waiter`, `/barista` |
+
+> 📱 **Thử gọi món bằng QR trên điện thoại:** dev server mở trên mạng LAN và in ra địa chỉ dùng cho mã QR bàn. Nếu điện thoại không vào được trên Windows, chạy `frontend/mo-firewall-5173.bat` một lần với quyền Administrator, hoặc đặt `VITE_PUBLIC_ORIGIN` (ví dụ `http://192.168.137.1:5173`) trong `frontend/.env`.
+
+## ⚙️ Cấu hình
+
+Cấu hình chính nằm ở `backend/src/main/resources/application.properties`, có thể ghi đè bằng biến môi trường:
+
+| Biến | Công dụng | Mặc định |
+|---|---|---|
+| `DB_URL` / `DB_USER` / `DB_PASSWORD` | Kết nối MySQL | `localhost:3306/cafe_management`, `root` / `123456` |
+| `ADMIN_USERNAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin mặc định | `admin` / `admin@cafeshop.local` / `Admin@123` |
+| `UPLOAD_DIR` | Thư mục lưu ảnh tải lên | `uploads` |
+| `PAYOS_CLIENT_ID` / `PAYOS_API_KEY` / `PAYOS_CHECKSUM_KEY` | Khóa payOS (để trống = tắt QR payOS) | trống |
+| `PAYOS_RETURN_URL` / `PAYOS_CANCEL_URL` / `PAYOS_ONLINE_RETURN_URL` / `PAYOS_ONLINE_CANCEL_URL` | Trang quay về của payOS | `http://localhost:5173/...` |
+
+- **payOS là tùy chọn.** Không có khóa thì thu ngân vẫn dùng được **tiền mặt** và **chuyển khoản thủ công**.
+- **Không commit khóa thật lên GitHub.** Hãy đặt trong biến môi trường hoặc file `backend/src/main/resources/application-default.properties` (đã nằm trong `.gitignore`).
+- Khi chạy local, để nhận webhook payOS cần mở backend ra internet bằng tunnel và đăng ký `POST /api/public/payos/webhook`; nếu không, tác vụ polling có sẵn vẫn xác nhận thanh toán mỗi 3 giây.
+
+## 🧪 Kiểm thử
+
+```bash
+cd backend
+mvn test
+```
+
+Bộ test gồm luồng pha chế, lịch sử/món của thu ngân, phân công giao hàng, kho, tác vụ cảnh báo tồn kho, quản lý thực đơn, biên bản sự cố và xác thực chữ ký payOS.
+
+## 👨‍💻 Thành viên nhóm
+
+Nhóm thực hiện đồ án SWP391 (Hà Nội, 2026):
+
+| Thành viên | Phụ trách chính |
+|---|---|
+| Mai Trung Dân (DanMT) | Luồng pha chế & phục vụ, biên bản sự cố, doanh thu |
+| Bùi Minh Khôi (KhoiBM) | Khách tự gọi món qua QR, ERD / thiết kế CSDL |
+| ThangNN | Thu ngân, thanh toán QR payOS, khách thân thiết, hoàn tiền |
+| ThangDT | Đặt món online & giao hàng |
+| Phạm Gia Bảo | Phân tích yêu cầu & tài liệu |
+
+
+[⬆ Về đầu trang](#)  |  [🇬🇧 English](#english)

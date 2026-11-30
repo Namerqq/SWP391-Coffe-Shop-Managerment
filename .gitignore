@@ -16,3 +16,19 @@ backend/src/main/resources/application-local.properties
 # OS
 .DS_Store
 Thumbs.db
+nbproject/
+frontend/nbproject/
+backend/src/main/resources/application-default.properties
+frontend/.env.local
+# Temporary & drawio backup
+scratch/
+*.bkp
+.$*
+*.doc
+*.docx
+*.drawio
+drawio_*.xml
+BAOCAO_*
+TAI_LIEU_*
+TAI_LIEU_*_files/
+docs/TAI_LIEU_*

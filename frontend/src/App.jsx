@@ -1,21 +1,51 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-import AppNavbar from './components/AppNavbar'
-import ProductList from './pages/ProductList'
-import ProductForm from './pages/ProductForm'
+import ProtectedRoute from './components/ProtectedRoute'
+import AdminLayout from './layouts/AdminLayout'
+import HomeLayout from './layouts/HomeLayout'
+import LoginPage from './pages/LoginPage'
+import StaffHome from './pages/StaffHome'
+import AdminOverview from './pages/admin/AdminOverview'
+import AccountList from './pages/admin/AccountList'
+import AccountDetail from './pages/admin/AccountDetail'
+import SystemSettings from './pages/admin/SystemSettings'
+import HomePage from './pages/home/HomePage'
+import MenuPage from './pages/home/MenuPage'
+import { danmtRoutes } from './routes/danmtRoutes'
+import { thangnnRoutes } from './routes/thangnnRoutes'
+import { managerRoutes } from './routes/managerRoutes'
+import { khoibmRoutes } from './routes/khoibmRoutes'
+import { thangdtRoutes } from './routes/thangdtRoutes'
 
 // App = nơi khai báo ĐƯỜNG DẪN (URL) -> TRANG (page) tương ứng.
 export default function App() {
   return (
-    <>
-      <AppNavbar />
-      <div className="container py-4">
-        <Routes>
-          <Route path="/" element={<Navigate to="/products" />} />
-          <Route path="/products" element={<ProductList />} />
-          <Route path="/products/new" element={<ProductForm />} />
-          <Route path="/products/:id/edit" element={<ProductForm />} />
-        </Routes>
-      </div>
-    </>
+    <Routes>
+      {/* Trang dành cho khách - tách riêng hệ thống quản lý */}
+      <Route element={<HomeLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/thuc-don" element={<MenuPage />} />
+
+      </Route>
+
+      {/* Hệ thống quản lý (nhân viên) */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/home" element={<ProtectedRoute><StaffHome /></ProtectedRoute>} />
+
+      <Route path="/admin" element={<ProtectedRoute roles={['ADMIN']}><AdminLayout /></ProtectedRoute>}>
+        <Route index element={<AdminOverview />} />
+        <Route path="accounts" element={<AccountList />} />
+        <Route path="accounts/:id" element={<AccountDetail />} />
+        <Route path="settings" element={<SystemSettings />} />
+      </Route>
+
+      {/* Màn hình của từng thành viên (mỗi người 1 file riêng trong src/routes) */}
+      {danmtRoutes}
+      {thangnnRoutes}
+      {managerRoutes}
+      {khoibmRoutes}
+      {thangdtRoutes}
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
