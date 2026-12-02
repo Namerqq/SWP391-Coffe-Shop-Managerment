@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35590921/README.md)
 # ☕ Cafe Shop Management System (CSMS) — Gạch Coffee
 
 ![Java](https://img.shields.io/badge/Java-17-orange)
@@ -29,8 +28,7 @@ A web-based platform that digitalizes the daily operations of a coffee shop: fro
 6. [Getting started](#-getting-started)
 7. [Configuration](#-configuration)
 8. [Testing](#-testing)
-9. [Documentation](#-documentation)
-10. [Team](#-team)
+9. [Team](#-team)
 
 ---
 
@@ -153,12 +151,38 @@ Open `database/cafe_management.sql` in MySQL Workbench (or the `mysql` CLI) and 
 mysql -u root -p < database/cafe_management.sql
 ```
 
-### 3. Run the backend (port 8080)
+### 3. Configure the backend (required for new contributors)
+
+Two things are **not shared through Git** and every new developer must set them up on their own machine:
+
+**3.1 Connect to your own database**
+
+Open `backend/src/main/resources/application.properties` and change the MySQL URL / username / password to match your local MySQL:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/cafe_management?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true
+spring.datasource.username=root
+spring.datasource.password=YOUR_MYSQL_PASSWORD
+```
+
+> 💡 If you do not want to edit the file (and risk committing your password), set the environment variables `DB_URL`, `DB_USER`, `DB_PASSWORD` instead.
+
+**3.2 Create `application-default.properties` and fill in your payOS keys**
+
+Create a **new file** `backend/src/main/resources/application-default.properties` (it is listed in `.gitignore`, so it does not exist after cloning and will never be pushed to GitHub) and paste your own payOS keys:
+
+```properties
+payos.client-id=YOUR_PAYOS_CLIENT_ID
+payos.api-key=YOUR_PAYOS_API_KEY
+payos.checksum-key=YOUR_PAYOS_CHECKSUM_KEY
+```
+
+Get the 3 keys at [my.payos.vn](https://my.payos.vn) → *Payment channel* (Kênh thanh toán). If you skip this step, payOS QR payment is simply turned off; cashiers can still use **cash** and **manual bank transfer**.
+
+### 4. Run the backend (port 8080)
 
 ```bash
 cd backend
-# edit DB credentials via environment variables (or application.properties)
-#   DB_URL, DB_USER, DB_PASSWORD
 mvn spring-boot:run
 ```
 
@@ -170,7 +194,7 @@ On first start, the backend creates a **default Admin account** if none exists:
 
 > ⚠️ Change this password (or set `ADMIN_USERNAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD`) before any real deployment. Log in as Admin to create Manager, Cashier, Waiter and Barista accounts; then, as Manager, add tables (each gets its own QR code).
 
-### 4. Run the frontend (port 5173)
+### 5. Run the frontend (port 5173)
 
 ```bash
 cd frontend
@@ -214,7 +238,7 @@ mvn test
 ```
 
 Unit/integration tests cover barista flow, cashier history/items, delivery assignment, inventory, low-stock job, menu management, incident reports and payOS signature verification.
-s
+
 ## 👨‍💻 Team
 
 SWP391 project team (Hanoi, 2026):
@@ -250,8 +274,7 @@ Nền tảng web số hóa toàn bộ hoạt động hằng ngày của một qu
 6. [Hướng dẫn cài đặt & chạy](#-hướng-dẫn-cài-đặt--chạy)
 7. [Cấu hình](#-cấu-hình)
 8. [Kiểm thử](#-kiểm-thử)
-9. [Tài liệu](#-tài-liệu)
-10. [Thành viên nhóm](#-thành-viên-nhóm)
+9. [Thành viên nhóm](#-thành-viên-nhóm)
 
 ---
 
@@ -374,12 +397,38 @@ Mở `database/cafe_management.sql` bằng MySQL Workbench (hoặc dòng lệnh 
 mysql -u root -p < database/cafe_management.sql
 ```
 
-### 3. Chạy backend (cổng 8080)
+### 3. Cấu hình backend (bắt buộc với người mới)
+
+Có 2 thứ **không được chia sẻ qua Git**, mỗi thành viên mới phải tự thiết lập trên máy của mình:
+
+**3.1 Kết nối database của riêng bạn**
+
+Mở file `backend/src/main/resources/application.properties` và sửa URL / username / password MySQL cho khớp với MySQL trên máy bạn:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/cafe_management?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true
+spring.datasource.username=root
+spring.datasource.password=MAT_KHAU_MYSQL_CUA_BAN
+```
+
+> 💡 Nếu không muốn sửa file (tránh lỡ commit mật khẩu lên GitHub), hãy đặt biến môi trường `DB_URL`, `DB_USER`, `DB_PASSWORD`.
+
+**3.2 Tự tạo file `application-default.properties` và điền key payOS**
+
+Tạo **file mới** `backend/src/main/resources/application-default.properties` (file này nằm trong `.gitignore` nên sau khi clone sẽ không có sẵn và cũng không bao giờ bị đẩy lên GitHub) rồi điền key payOS của bạn:
+
+```properties
+payos.client-id=CLIENT_ID_PAYOS_CUA_BAN
+payos.api-key=API_KEY_PAYOS_CUA_BAN
+payos.checksum-key=CHECKSUM_KEY_PAYOS_CUA_BAN
+```
+
+Lấy 3 key tại [my.payos.vn](https://my.payos.vn) → *Kênh thanh toán*. Nếu bỏ qua bước này, QR payOS sẽ bị tắt; thu ngân vẫn dùng được **tiền mặt** và **chuyển khoản thủ công**.
+
+### 4. Chạy backend (cổng 8080)
 
 ```bash
 cd backend
-# đặt thông tin DB qua biến môi trường (hoặc sửa application.properties)
-#   DB_URL, DB_USER, DB_PASSWORD
 mvn spring-boot:run
 ```
 
@@ -391,7 +440,7 @@ Lần chạy đầu, backend tự tạo **tài khoản Admin mặc định** n�
 
 > ⚠️ Hãy đổi mật khẩu này (hoặc đặt `ADMIN_USERNAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD`) trước khi triển khai thật. Đăng nhập Admin để tạo tài khoản Quản lý, Thu ngân, Phục vụ, Pha chế; sau đó dùng tài khoản Quản lý để thêm bàn (mỗi bàn có một mã QR riêng).
 
-### 4. Chạy frontend (cổng 5173)
+### 5. Chạy frontend (cổng 5173)
 
 ```bash
 cd frontend
